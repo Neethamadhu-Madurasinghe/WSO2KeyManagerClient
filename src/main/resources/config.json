@@ -1,0 +1,79 @@
+{
+  "clientID": "ABCD_Nu_ZY1BG_sZYky3qICGIa",
+  "clientSecret": "VFcfRRng1q2w3eF7UjVlIU8TvW5YUa",
+  "tokenURL": "https://localhost:9443/oauth2/token",
+  "kmURL": "https://localhost:9443/api/am/admin/v4/key-managers",
+  "baseKMURL": "https://localhost:9444",
+  "kmConfig": {
+    "name": "WSO2IS",
+    "displayName": "WSO2IS",
+    "type": "WSO2-IS-7",
+    "description": "This is a new KM",
+    "endpoints": [],
+    "certificates": {
+      "type": "JWKS",
+      "value_path": "/oauth2/jwks"
+    },
+    "issuer_path": "/oauth2/token",
+    "alias": "",
+    "availableGrantTypes": [
+      "refresh_token",
+      "urn:ietf:params:oauth:grant-type:saml2-bearer",
+      "password",
+      "client_credentials",
+      "iwa:ntlm",
+      "urn:ietf:params:oauth:grant-type:device_code",
+      "authorization_code",
+      "account_switch",
+      "urn:ietf:params:oauth:grant-type:token-exchange",
+      "organization_switch",
+      "urn:ietf:params:oauth:grant-type:jwt-bearer"
+    ],
+    "enableTokenGeneration": true,
+    "enableTokenEncryption": false,
+    "enableTokenHashing": false,
+    "enableMapOAuthConsumerApps": true,
+    "enableOAuthAppCreation": true,
+    "enableSelfValidationJWT": true,
+    "claimMapping": [],
+    "consumerKeyClaim": "azp",
+    "scopesClaim": "scope",
+    "tokenValidation": [],
+    "enabled": true,
+    "additionalProperties": {
+      "Username": "admin",
+      "Password": "admin",
+      "api_resource_management_endpoint_path": "/api/server/v1/api-resources",
+      "is7_roles_endpoint_path": "/scim2/v2/Roles",
+      "enable_roles_creation": true
+    },
+    "permissions": null,
+    "tokenType": "DIRECT",
+    "allowedOrganizations": ["ALL"],
+    "paths": {
+      "introspectionEndpoint": "/oauth2/introspect",
+      "clientRegistrationEndpoint": "/api/identity/oauth2/dcr/v1.1/register",
+      "tokenEndpoint": "/oauth2/token",
+      "revokeEndpoint": "/oauth2/revoke",
+      "userInfoEndpoint": "/scim2/Me",
+      "authorizeEndpoint": "/oauth2/authorize",
+      "scopeManagementEndpoint": "/api/identity/oauth2/v1.0/scopes"
+    }
+  },
+  "data": [
+    {
+      "userName": "admin@test1.com",
+      "password": "admin123",
+      "tenantDomain": "test1.com",
+      "kmUsername": "admin@test1.com",
+      "kmPassword": "admin123"
+    },
+    {
+      "userName": "admin",
+      "password": "admin123",
+      "tenantDomain": "carbon.super",
+      "kmUsername": "admin",
+      "kmPassword": "admin"
+    }
+  ]
+}

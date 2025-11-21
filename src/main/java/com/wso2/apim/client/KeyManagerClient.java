@@ -87,22 +87,15 @@ public class KeyManagerClient {
 
         Config config = mapper.readValue(is, Config.class);
 
-        // If KM same for all tenants → use first one
-        Map<String, Object> sharedKM = null;
-        if (config.isAllKMSame) {
-            sharedKM = config.data.get(0).kmDetails;
-        }
-
         // Loop through tenants
         for (TenantData tenant : config.data) {
 
-            String tenantKMJson = mapper.writeValueAsString(
-                    config.isAllKMSame ? sharedKM : tenant.kmDetails
-            );
+            String tenantKMJson = generateTenantKMJson(config, tenant);
 
-            System.out.println("\n=== Processing tenant: " + tenant.userName + " ===");
+            System.out.println("\n=== Processing tenant: " + tenant.userName + " (" + tenant.tenantDomain + ") ===");
+            // System.out.println("KM JSON: " + tenantKMJson); // Uncomment to debug generated JSON
 
-            // Step 1 — Generate access token
+            // Step 1 — Generate access token (uses tenant.userName and tenant.password for APIM access)
             String token = getAccessToken(
                     config.clientID,
                     config.clientSecret,
@@ -119,6 +112,78 @@ public class KeyManagerClient {
             // Step 2 — Create KM
             sendKMCreateRequest(token, tenantKMJson, config.kmURL);
         }
+    }
+
+    /**
+     * Constructs the final KM JSON for a specific tenant by applying tenant domain
+     * and specific KM credentials to the base KM configuration paths.
+     */
+    @SuppressWarnings("unchecked")
+    private String generateTenantKMJson(Config config, TenantData tenant) throws Exception {
+        Map<String, Object> kmConfig = new HashMap<>(config.kmConfig);
+        String tenantDomain = tenant.tenantDomain;
+        String baseKMURL = config.baseKMURL;
+
+        // 1. Build the tenant-aware URL prefix and name suffix
+        String tenantPrefix = "";
+        String baseKMNameSuffix = "";
+
+        if (!"carbon.super".equals(tenantDomain)) {
+            tenantPrefix = "/t/" + tenantDomain;
+            baseKMNameSuffix = "_FOR_" + tenantDomain.toUpperCase().replace('.', '_');
+        }
+
+        // 2. Set tenant-specific name
+        kmConfig.put("name", kmConfig.get("name") + baseKMNameSuffix);
+        kmConfig.put("displayName", kmConfig.get("displayName") + baseKMNameSuffix);
+
+        // 3. Construct all endpoint URLs
+        Map<String, String> paths = (Map<String, String>) kmConfig.get("paths");
+        kmConfig.remove("paths");
+
+        for (Map.Entry<String, String> entry : paths.entrySet()) {
+            String fullPath = baseKMURL + tenantPrefix + entry.getValue();
+            kmConfig.put(entry.getKey(), fullPath);
+
+            // Set 'display' versions for token/revoke endpoints
+            if (entry.getKey().equals("tokenEndpoint")) {
+                kmConfig.put("displayTokenEndpoint", fullPath);
+            } else if (entry.getKey().equals("revokeEndpoint")) {
+                kmConfig.put("displayRevokeEndpoint", fullPath);
+            }
+        }
+
+        // 4. Handle paths for certificates/jwks_uri and issuer
+        Map<String, Object> certificates = (Map<String, Object>) kmConfig.get("certificates");
+        if (certificates != null && certificates.containsKey("value_path")) {
+            String certPath = (String) certificates.remove("value_path");
+            certificates.put("value", baseKMURL + tenantPrefix + certPath);
+        }
+
+        if (kmConfig.containsKey("issuer_path")) {
+            String issuerPath = (String) kmConfig.remove("issuer_path");
+            kmConfig.put("issuer", baseKMURL + tenantPrefix + issuerPath);
+        }
+
+        // 5. Handle paths in additionalProperties and inject KM specific credentials
+        Map<String, Object> additionalProperties = (Map<String, Object>) kmConfig.get("additionalProperties");
+        if (additionalProperties != null) {
+            String apiResourcePath = (String) additionalProperties.remove("api_resource_management_endpoint_path");
+            if (apiResourcePath != null) {
+                additionalProperties.put("api_resource_management_endpoint", baseKMURL + tenantPrefix + apiResourcePath);
+            }
+
+            String rolesPath = (String) additionalProperties.remove("is7_roles_endpoint_path");
+            if (rolesPath != null) {
+                additionalProperties.put("is7_roles_endpoint", baseKMURL + tenantPrefix + rolesPath);
+            }
+
+            // Inject KM specific Username/Password (as requested)
+            additionalProperties.put("Username", tenant.kmUsername);
+            additionalProperties.put("Password", tenant.kmPassword);
+        }
+
+        return mapper.writeValueAsString(kmConfig);
     }
 
     private String getAccessToken(

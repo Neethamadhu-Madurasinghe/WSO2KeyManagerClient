@@ -4,7 +4,6 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Standard Project Coordinates -->
     <groupId>com.wso2.apim.client</groupId>
     <artifactId>keymanager-setup-tool</artifactId>
     <version>1.0.0-SNAPSHOT</version>
@@ -17,6 +16,7 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
     </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -27,19 +27,12 @@
 
     <build>
         <plugins>
-            <!--
-                Maven Compiler Plugin: Ensures the project is compiled with the specified Java version (17).
-            -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
             </plugin>
 
-            <!--
-                Maven Assembly Plugin (Optional but recommended for runnable clients):
-                This bundles all dependencies (like org.json) into a single, runnable JAR file.
-            -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
@@ -50,7 +43,7 @@
                     </descriptorRefs>
                     <archive>
                         <manifest>
-                            <mainClass>KeyManagerCreator</mainClass>
+                            <mainClass>com.wso2.apim.client.KeyManagerClient</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
