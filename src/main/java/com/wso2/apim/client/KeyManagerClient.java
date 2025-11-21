@@ -165,7 +165,7 @@ public class KeyManagerClient {
         if (res.statusCode() == 201) {
             System.out.println("KM Created Successfully");
         } else if (res.statusCode() == 409) {
-            System.out.println("⚠️ KM Already Exists (409)");
+            System.out.println("KM Already Exists (409)");
         } else if (res.statusCode() == 400) {
             System.out.println("Validation Error: " + res.body());
         } else {
